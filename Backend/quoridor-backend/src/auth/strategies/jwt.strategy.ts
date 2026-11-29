@@ -56,7 +56,7 @@ export class JwtRefreshStrategy extends PassportStrategy(Strategy, 'jwt-refresh'
         if (!user || !user.refreshToken) {
             throw new Error('User not found or refresh token is missing');
         }
-        const valid = await this.hmacService.verifyHmac(refreshToken, user.refreshToken, process.env['HMAC_SECRET'] || '');
+        const valid = await this.hmacService.verifyHmac(user.refreshToken, refreshToken, process.env['HMAC_SECRET'] || '');
         if (!valid) {
             throw new Error('Invalid refresh token');
         }

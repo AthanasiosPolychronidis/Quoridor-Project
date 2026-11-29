@@ -3,10 +3,11 @@ import { AuthService } from './auth.service.js';
 import { UseGuards } from '@nestjs/common';
 import { JwtAccessGuard, JwtRefreshGuard } from './guards/jwt.guard.js';
 import type { Request } from 'express';
+import { HmacService } from './hmac.service.js';
 
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(private readonly authService: AuthService, private readonly hmacService: HmacService) {}
 
     @Post('login')
     async login(@Body() body: { username: string; password: string}) {
@@ -29,8 +30,8 @@ export class AuthController {
     @Post('refreshTokens')
     @UseGuards(JwtRefreshGuard)
     async refreshTokens(@Req() req: Request) {
-      const user = req.user as { username: string; id: number }
-      return this.authService.generateTokens(user);
+      const user = req.user as { username: string; id: number };
+      return this.authService.refreshTokens(user);
     }
 
     @Get('status')

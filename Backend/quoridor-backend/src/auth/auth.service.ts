@@ -25,7 +25,7 @@ export class AuthService {
         if (!user || !(await argon2.verify(user.password, password))) { throw new Error('User not found'); }
         const payload = { username: user.username, id: user.id };
         const tokens = await this.generateTokens(payload);
-        const refreshToken = await this.hmacService.hastHmac(tokens.refresh_token, process.env['HMAC_SECRET'] || '');
+        const refreshToken = await this.hmacService.hashHmac(tokens.refresh_token, process.env['HMAC_SECRET'] || '');
         await this.db.orm.User.where((u) => u.id.eq(user.id)).update({ refreshToken });
         return tokens;
     }
@@ -39,8 +39,15 @@ export class AuthService {
         const newUser = await this.db.orm.User.create({ email, username, name, password: hashedPassword });
         const payload = { username: newUser.username, id: newUser.id };
         const tokens = await this.generateTokens(payload);
-        const refreshToken = await this.hmacService.hastHmac(tokens.refresh_token, process.env['HMAC_SECRET'] || '');
+        const refreshToken = await this.hmacService.hashHmac(tokens.refresh_token, process.env['HMAC_SECRET'] || '');
         await this.db.orm.User.where((u) => u.id.eq(newUser.id)).update({ refreshToken });
+        return tokens;
+    }
+
+    async refreshTokens(user: { username: string | null; id: number }) {
+        const tokens = await this.generateTokens({ username: user.username, id: user.id });
+        const refreshToken = this.hmacService.hashHmac(tokens.refresh_token, process.env['HMAC_SECRET'] || '');
+        await this.db.orm.User.where((u) => u.id.eq(user.id)).update({ refreshToken });
         return tokens;
     }
 
