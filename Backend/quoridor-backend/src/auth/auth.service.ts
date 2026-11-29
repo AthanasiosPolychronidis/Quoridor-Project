@@ -2,10 +2,11 @@ import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { DatabaseService } from '../database/database.service.js';
 import argon2 from 'argon2';
+import { HmacService } from './hmac.service.js';
 
 @Injectable()
 export class AuthService {
-    constructor(readonly jwtService: JwtService, readonly db: DatabaseService) {}
+    constructor(readonly jwtService: JwtService, readonly db: DatabaseService, readonly hmacService: HmacService) {}
 
     async generateTokens(payload: { username: string | null; id: number }) {
         const access_token = await this.jwtService.signAsync(payload, { 
@@ -38,7 +39,7 @@ export class AuthService {
         const newUser = await this.db.orm.User.create({ email, username, name, password: hashedPassword });
         const payload = { username: newUser.username, id: newUser.id };
         const tokens = await this.generateTokens(payload);
-        const refreshToken = await argon2.hash(tokens.refresh_token);
+        const refreshToken = await this.hmacService.hastHmac(tokens.refresh_token, process.env['HMAC_SECRET']);
         await this.db.orm.User.where((u) => u.id.eq(newUser.id)).update({ refreshToken });
         return tokens;
     }
