@@ -1,0 +1,34 @@
+import { Body, Controller, Post, Get, Req, HttpCode, HttpStatus } from '@nestjs/common';
+import { AuthService } from './auth.service.js';
+import { UseGuards } from '@nestjs/common';
+import { JwtAccessGuard, JwtRefreshGuard } from './guards/jwt.guard.js';
+import type { Request } from 'express';
+
+@Controller('auth')
+export class AuthController {
+  constructor(private readonly authService: AuthService) {}
+
+    @Post('login')
+    async login(@Body() body: { username: string; password: string, jwt?: string }) {
+      return this.authService.validateUser(body.username, body.password);
+    }
+
+    @Post('register')
+    async register(@Body() body: { email: string; username: string; name: string; password: string }) {
+      return this.authService.registerUser(body.email, body.username, body.name, body.password);
+    }
+
+    @Post('logout')
+    @UseGuards(JwtRefreshGuard)
+    @HttpCode(HttpStatus.OK)
+    async logout(@Req() req: Request) {
+      const user = req.user as { id: number };
+      return this.authService.logoutUser(user.id);
+    }
+
+    @Get('status')
+    @UseGuards(JwtAccessGuard)
+    async status() {
+      return { message: 'User is authenticated' };
+    }
+}
