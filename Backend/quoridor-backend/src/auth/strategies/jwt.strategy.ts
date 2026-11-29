@@ -3,7 +3,7 @@ import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { AuthService } from '../auth.service.js';
 import { Request } from 'express';
-import argon2 from 'argon2';
+import { HmacService } from '../hmac.service.js';
 
 function getAccessSecret(): string {
         const secret = process.env['JWT_ACCESS_SECRET'];
@@ -38,7 +38,7 @@ export class JwtAccessStrategy extends PassportStrategy(Strategy, 'jwt-access') 
 
 @Injectable()
 export class JwtRefreshStrategy extends PassportStrategy(Strategy, 'jwt-refresh') {
-    constructor(private authService: AuthService) {
+    constructor(private authService: AuthService, private hmacService: HmacService) {
         super({
             jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
             ignoreExpiration: false,
@@ -56,7 +56,7 @@ export class JwtRefreshStrategy extends PassportStrategy(Strategy, 'jwt-refresh'
         if (!user || !user.refreshToken) {
             throw new Error('User not found or refresh token is missing');
         }
-        const valid = await argon2.verify(user.refreshToken, refreshToken);
+        const valid = await this.hmacService.verifyHmac(refreshToken, user.refreshToken, process.env['HMAC_SECRET'] || '');
         if (!valid) {
             throw new Error('Invalid refresh token');
         }
