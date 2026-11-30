@@ -1,7 +1,7 @@
 import { OnGatewayConnection, OnGatewayDisconnect, SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import { Socket, Server } from 'socket.io'
 
-@WebSocketGateway(3030, { cors: { origin: '*' } })
+@WebSocketGateway(3030, { path: '/ws', cors: { origin: '*' } })
 export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
   @WebSocketServer() server: Server;
   
@@ -17,6 +17,6 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
   
   @SubscribeMessage('message')
   handleMessage(client: Socket, payload: any) {
-     client.broadcast.emit(`${client.id} said: ${payload}`);
+     client.broadcast.emit('message', `${client.id} said: ${payload}`);
   }
 }
