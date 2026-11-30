@@ -4,9 +4,10 @@ import { AppService } from './app.service.js';
 import { UsersModule } from './users/users.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { DatabaseModule } from './database/database.module.js';
+import { EventsModule } from './events/events.module.js';
 
 @Module({
-  imports: [UsersModule, AuthModule, DatabaseModule],
+  imports: [UsersModule, AuthModule, DatabaseModule, EventsModule],
   controllers: [AppController],
   providers: [AppService],
 })
