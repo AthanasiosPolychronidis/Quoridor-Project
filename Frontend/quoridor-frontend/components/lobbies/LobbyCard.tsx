@@ -1,0 +1,1 @@
+//Card component that displays the information of a lobby, including the players in it, if it's 2 players or 4 player game and whether it is full or not or in game.
